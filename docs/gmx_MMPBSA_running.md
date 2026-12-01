@@ -146,26 +146,24 @@ Follow the HPC provider's documentation for current software versions, access re
 
 [NMRbox HTCondor tutorial](https://github.com/NMRbox/htcondor-tutorial)
 
-??? example "gmx_MMPBSA submit file and commands"
+??? example "Submit a gmx_MMPBSA job on NMRbox"
 
-    This example runs one `gmx_MMPBSA` calculation on an NMRbox production node. It is adapted from the original
-    [contribution in PR #658](https://github.com/Valdes-Tresanco-MS/gmx_MMPBSA/blob/b87e1f9d4987ab4c6dd7826f7d2a407dccf1ae23/docs/examples/HTCondor_NMRbox.md).
+    Put your input files in a job directory under your shared NMRbox home directory. Use a separate directory for
+    each calculation. The production node reads the inputs and writes the results there.
 
-    On NMRbox, activate the environment that provides `gmx_MMPBSA`, AmberTools, and GROMACS. Use
-    `command -v gmx_MMPBSA` to find the absolute executable path and substitute it below. Save the submit file as
-    `gmx_mmpbsa.sub` in the same directory as your input files, under your shared NMRbox home directory. The job uses
-    that directory for both inputs and outputs.
+    Save the following as `gmx_mmpbsa.sub` in that directory. Update the input filenames and the two index group
+    numbers (`1 13`) to match your system. Adjust the memory and disk requests for your calculation.
 
     ```ini
     universe = vanilla
-    executable = /absolute/path/to/gmx_MMPBSA
+    executable = /usr/local/gromacs/bin/gmx_MMPBSA
     arguments = -O -nogui -i mmpbsa.in -cs complex.tpr -ci index.ndx -cg 1 13 \
                 -ct complex.xtc -cp topol.top -o FINAL_RESULTS.dat -eo FINAL_RESULTS.csv
     getenv = True
 
-    log = logs/mmpbsa.log
-    output = logs/mmpbsa.out
-    error = logs/mmpbsa.err
+    log = mmpbsa.log
+    output = mmpbsa.out
+    error = mmpbsa.err
 
     request_cpus = 1
     request_memory = 4GB
@@ -178,23 +176,18 @@ Follow the HPC provider's documentation for current software versions, access re
     queue 1
     ```
 
-    Adjust the input paths and group numbers for your system. The `+Production` setting selects NMRbox production nodes,
-    and the transfer settings use the shared filesystem. The memory and disk requests are example values. Monitor the
-    first job and adjust them for your workload, especially for per-residue decomposition.
-
-    From the job directory, create the log directory, submit the job, and check the queue.
+    Open a terminal in the job directory on NMRbox, submit the job, and check the queue.
 
     ```bash
-    mkdir -p logs
     condor_submit gmx_mmpbsa.sub
     condor_q -nobatch
     ```
 
-    Once the job starts, use `tail -f logs/mmpbsa.out` to follow its output. For multiple calculations, submit each
-    from its own working directory so intermediate files and results stay with the corresponding job.
+    Once the job starts, follow its output with `tail -f mmpbsa.out`. The job runs without a GUI and writes
+    `FINAL_RESULTS.dat` and `FINAL_RESULTS.csv`. The `-O` flag allows it to overwrite existing results.
 
-    The original contribution also included an example for generating a trajectory with GPU-enabled GROMACS on NMRbox.
-    [GROMACS GPU submit example from PR #658](https://github.com/Valdes-Tresanco-MS/gmx_MMPBSA/blob/b87e1f9d4987ab4c6dd7826f7d2a407dccf1ae23/docs/htcondor_example.md)
+    [Original NMRbox contribution](https://github.com/Valdes-Tresanco-MS/gmx_MMPBSA/blob/b87e1f9d4987ab4c6dd7826f7d2a407dccf1ae23/docs/examples/HTCondor_NMRbox.md) ·
+    [GROMACS GPU trajectory example](https://github.com/Valdes-Tresanco-MS/gmx_MMPBSA/blob/b87e1f9d4987ab4c6dd7826f7d2a407dccf1ae23/docs/htcondor_example.md)
 
 </td>
 </tr>
