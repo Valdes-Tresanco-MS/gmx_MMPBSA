@@ -155,6 +155,12 @@ Follow the HPC provider's documentation for current software versions, access re
     `command -v gmx_MMPBSA` to find the absolute executable path and substitute it below. Save the submit file as
     `gmx_mmpbsa.sub` in the same directory as your input files, under your shared NMRbox home directory. The job uses
     that directory for both inputs and outputs.
+    
+    > **NMRbox-specific notes:**
+    > - **Executable and environment setup:** `/usr/local/gromacs/bin/gmx_MMPBSA` is the correct path on production NMRbox nodes. The `+Production = True` attribute guarantees the job runs only on nodes with the full NMRbox software stack (including GROMACS and MPI), so `gmx_MMPBSA` and its dependencies are guaranteed to be present in `PATH`.
+    > - **`+Production` setting:** On NMRbox, production machines carry the full NMR software registry, while compute-only machines do not. Since `gmx_MMPBSA` depends on `gmx` and MPI binaries at runtime, `+Production = True` is the correct default for this example.
+    > - **Shared-filesystem instructions:** All NMRbox compute nodes share the same filesystem (`FileSystemDomain = "nmrbox.org"`), so `should_transfer_files = NO` and `transfer_executable = FALSE` are safe and recommended. The only caveat is that the working directory must be under the user home (or a subdirectory), not in `scratch/` or another machine-specific temporary directory.
+    > - **GPU targeting (optional):** To target a specific GPU capability (L40S = 8.9, H100 = 9.0), add `requirements = (GPUs_Capability >= 8)` to the submit file.
 
     ```ini
     universe = vanilla
